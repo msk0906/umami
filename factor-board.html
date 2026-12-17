@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ファクター整理ボード</title>
+<meta name="claude:search" content="競馬予想に使うファクター（要素）を、入れる・入れない・保留・未決の判断ごとに色分けして並べたボード。グループ別のカードで各ファクターのデータの作りやすさと世間の見落としの仮説を確かめ、判断で絞り込める。予想の決まりごと、記事からの情報集め、理想の画面の案も下にまとめている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1a12);--ink:light-dark(#10201a,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a8);
+--turf:#0e5a36;--turf2:light-dark(#e6f2eb,#12291d);--line:light-dark(#d5e2da,#24402f);
+--on:#0e7a46;--key:#e8452c;--hold:light-dark(#b88a00,#f2c94c);--card:light-dark(#ffffff,#102318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;font-weight:900}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 16px;font-weight:900}
+h3{font-size:18px;margin:20px 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+header{background:var(--turf);color:#fff}
+header p{color:#d6eadf}
+.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:20px}
+.rule div{background:rgba(255,255,255,.1);border-radius:10px;padding:14px 16px}
+.rule b{display:block;font-size:20px;color:#fff}
+.bar{display:flex;height:38px;border-radius:8px;overflow:hidden;margin:22px 0 8px;background:rgba(255,255,255,.15)}
+.bar span{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#d6eadf}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:2}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--turf2)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible,nav a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.group{margin-bottom:28px}
+.gh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:12px}
+.gh h3{margin:0;font-size:20px}
+.gh small{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.c .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.c .id{font-weight:900;font-size:14px;color:var(--mute)}
+.c .nm{font-weight:700;font-size:16px;line-height:1.4}
+.c .hy{font-size:14px;color:var(--mute);line-height:1.5}
+.c .dt{font-size:13px;color:var(--mute)}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.c.on{border-color:var(--on);background:light-dark(#f1faf5,#0f2a1c)}.c.on .tag{background:var(--on);color:#fff}
+.c.key{border-color:var(--key);border-width:2.5px}.c.key .tag{background:var(--key);color:#fff}
+.c.off{opacity:.62}.c.off .nm{text-decoration:line-through}.c.off .tag{background:var(--mute);color:var(--bg)}
+.c.low .tag{border:1.5px solid var(--mute);color:var(--mute)}
+.c.hold{border-color:var(--hold)}.c.hold .tag{background:var(--hold);color:#1a1400}
+.c.open{border-style:dashed}.c.open .tag{color:var(--mute);border:1.5px dashed var(--mute)}
+details{font-size:14px;line-height:1.6}
+summary{cursor:pointer;color:var(--on);font-weight:700;min-height:28px}
+details p{max-width:none;margin:6px 0 0}
+.alt{background:var(--turf2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+ul{margin:0 0 10px;padding-left:1.3em}li{margin-bottom:4px}
+.note{font-size:14px;color:var(--mute)}
+.steps{display:grid;gap:8px;counter-reset:s}
+.steps div{background:var(--card);border-left:4px solid var(--on);padding:10px 14px;border-radius:0 8px 8px 0}
+.steps div.lite{border-left-color:var(--line)}
+.hcard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.hcard div{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.hcard b{display:block;font-size:17px}
+.hcard em{font-style:normal;font-size:13px;font-weight:700;color:var(--on)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.split div{border-radius:10px;padding:12px 14px;background:var(--card);border:1.5px solid var(--line)}
+.split div.x{border-color:var(--key)}.split div.y{border-color:var(--hold)}
+.todo li{margin-bottom:8px}
+footer{background:var(--turf);color:#d6eadf;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.c{transition:opacity .2s}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="in">
+<h1>ファクター整理：41項目のうち、決めたのは14項目</h1>
+<p>予想の根拠にする要素を、取り入れるかどうかで色分けしたボードです。いちばん重視するのは「1. 馬の能力・実績」。血統は完全に無視します。</p>
+<div class="bar" id="bar" role="img" aria-label="判断ごとの項目数"></div>
+<div class="legend" id="legend"></div>
+<div class="rule">
+<div><b>印は ◎ ○ ▲ の最大3頭</b>印には必ず理由を添える</div>
+<div><b>数字だけで印を動かさない</b>「2番人気 0-0-5-53」のような数字は、理由を探すきっかけとしてだけ使う</div>
+<div><b>絶対能力が基本</b>そのうえで、今回その能力を出せる条件かを見て上げ下げする</div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="ページ内の移動">
+<a href="#board">ファクター一覧</a><a href="#race">レースの質（3-7）</a><a href="#news">記事からの情報集め</a><a href="#screen">理想の見せ方</a><a href="#flat">ベタ買い条件</a><a href="#todo">まだ決めていないこと</a>
+</nav>
+
+<section class="band" id="board">
+<div class="in">
+<h2>ファクター一覧</h2>
+<div class="filters" id="filters" role="group" aria-label="判断で絞り込む"></div>
+<div id="groups"></div>
+<p class="note">データの記号：○ 手元のデータ（TARGET）とJRA出馬表で作れる　△ 手間がかかる・一部だけ　× 作れない（記事・JRA発表から調べる）。「世間の見落とし」はどれも仮説で、データで確かめる前のものです。</p>
+</div>
+</section>
+
+<section class="band alt" id="race">
+<div class="in">
+<h2>レースの質（3-7）は、根拠を重ねて想定する</h2>
+<p>隊列を当てる展開予想（3-2、重視しない）とは別物です。根拠ごとに「持続／瞬発／どちらとも言えない」を付けて多い方を想定にし、割れたら 3-7 は使いません（案）。</p>
+<div class="two">
+<div>
+<h3>言葉の意味（案）</h3>
+<ul>
+<li><b>瞬発力戦</b>：道中ゆったり、残り4F目→3F目あたりで大きく加速し、ラスト3Fが速い</li>
+<li><b>持続力戦</b>：早めにペースが上がり、後半4〜5Fが同じくらい速く、最後は少し落ちる</li>
+</ul>
+<h3>根拠の案（まだ決めていない）</h3>
+<div class="steps">
+<div><b>コースの形</b>：同じ競馬場・距離・芝ダの過去のレースでどちらが多いか。いちばん土台</div>
+<div><b>当日の馬場</b>：高速馬場は瞬発力戦、時計のかかる馬場は持続力戦になりやすい（仮説）</div>
+<div><b>クラス・頭数</b>：下級条件や少頭数は瞬発力戦になりやすい（仮説）</div>
+<div><b>同じレースの過去の年</b>：毎年どちらの質になっているか</div>
+<div class="lite"><b>メンバー</b>（参考程度）：前に行きたい馬の数。展開予想に近いので軽く</div>
+</div>
+<p class="note" style="margin-top:10px">確かめ方（案）：過去のレースで、想定と実際のラップが合った割合を数える。低ければ重視しない。</p>
+</div>
+<div>
+<h3>当てはめ方（本人の決定）</h3>
+<p>想定した質に各馬が合っているか（2-7）を当てはめ、持続力戦なら持続力型、瞬発力戦なら瞬発力型を評価します。</p>
+<div class="hcard">
+<div><em>巻き返し型</em><b>瞬発力戦で大敗 → 今回は持続力戦</b>前走着順で人気を落としていれば狙い目（逆も同じ）</div>
+<div><em>内容評価型</em><b>持続力戦で強い競馬 → 今回も持続力戦</b>「強い競馬」の見方は要相談</div>
+</div>
+<h3>同じレースの例年の傾向（2026-12-14）</h3>
+<ul>
+<li>過去10年ほどを年ごとに1行で並べる：開催（コース替わり・馬場・クッション値など）、流れ（前後半3F・ラップ・質・勝ち時計）、結果（1〜3着の枠・通過順・上がり順位・人気・前走）</li>
+<li>代替開催・コース改修前後・条件変更の年は印を付けて混ぜない</li>
+<li>事実を先に並べ、集計はその後。集計は理由を探すきっかけとして使う</li>
+<li>理由の見方：<b>番組からどんな馬が集まるか</b>。例：NHKマイルCは3歳の短距離馬が集まり、持続力戦になりやすい</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="news">
+<div class="in">
+<h2>記事からの情報集め：予想のたびに事実を持ってくる</h2>
+<p>中心は事実（状態・調教・馬場・陣営のコメント・乗り替わりの理由）。記者の印や予想は「世間の評価」を知る材料としてだけ使います。出どころ（媒体名・日付・URL）と、オッズにどれくらい入っていそうかを添えます。</p>
+<div class="two">
+<div>
+<h3>強く扱う：距離と状態のコメント</h3>
+<p>見つけたら必ず、馬ごとの一覧のいちばん上に置きます。言った人・日付・レース名と距離・着順・記事名をそのまま書きます。</p>
+<ul>
+<li><b>距離</b>（例「マイルは長い」）→ 2-2 の材料。近5走より前もさかのぼる</li>
+<li><b>状態</b>（例「太め残り」「ひと叩きして良くなる」）→ 5-8 の材料</li>
+<li>食い違うコメントは両方並べる</li>
+</ul>
+<h3>出どころ</h3>
+<ul>
+<li>JRA公式：出馬表・馬場情報・競走中の出来事や裁決の記載（いちばん先に見る）</li>
+<li>netkeiba ニュースの「【レース後コメント】」記事（約9,000件。新馬〜海外G1、負けた馬のコメントもある）</li>
+<li>主要スポーツ紙・専門紙で陣営のコメントを直接伝える記事</li>
+<li>使わない：出どころの分からないまとめ・SNSのうわさ</li>
+</ul>
+</div>
+<div>
+<h3>参考外にしてよいレース（5-8）を出走馬ごとに調べる</h3>
+<p>近5走すべてを見ます。どちらに入れるかは本人が決めます。何もなければ「近5走に該当なし」、調べて見つからなければそう書きます。</p>
+<div class="split">
+<div class="x"><b>完全に参考外の候補</b>競走中止、落馬、競走中に故障・鼻出血・心房細動などを発症、レース後すぐに故障が判明</div>
+<div class="y"><b>割り引きの候補</b>大きな出遅れ、躓き、他馬からの不利、落鉄、熱発明けなど</div>
+</div>
+<ul style="margin-top:12px">
+<li><b>物理的な不利</b>：挟まれた・前が壁・斜行されて手綱を引いた。前が壁の不利は裁決に残りにくいので、騎手コメントから探す</li>
+<li><b>流れと位置が合わなかった</b>：超スローで最後方など。前半3F・通過順・上がり順位を、同じ馬場状態どうしで比べる。高速馬場では後ろから届きにくい（本人の見方）</li>
+<li><b>外々を回らされた</b>：外が伸びる馬場なら不利は小さかった可能性。「外を選んで走った」とは分ける</li>
+<li><b>陣営の状態コメント</b>：レース前から言っていたか、馬体重と合うかも並べる</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="screen">
+<div class="in">
+<h2>理想の見せ方：出馬表の「馬カード」と馬場の画面</h2>
+<div class="two">
+<div>
+<h3>馬カードの4つの中身</h3>
+<div class="hcard">
+<div><em>1-1 着順</em><b>基礎</b>近5走の馬柱（金・紺・灰の札は使わない）</div>
+<div><em>1-7 メンバーレベル</em><b>マスの下</b>そのレースの相手が、その後どれだけ走ったか</div>
+<div><em>2-1〜2-8</em><b>レースとの相性</b>コース・距離・馬場などとの相性を言葉で書く</div>
+<div><em>5-8</em><b>アクシデントチェック</b>近5走の不利・斜行・病気など</div>
+</div>
+<p class="note" style="margin-top:10px">画面にないもの（着差 1-2、レースの質 2-7・3-7、状態 5-1〜5-7、人 4）を入れるかは未決。</p>
+</div>
+<div>
+<h3>馬場の画面（競馬場ごとのタブ）</h3>
+<ul>
+<li>コース図：回り、直線の長さ、1周の長さ、ゴールの位置、方角</li>
+<li>風：直線の向きと風向・風速、観測時刻（ファクターに入れるかは未決）</li>
+<li>馬場状態（芝・ダート）、クッション値と目安の区分</li>
+<li>含水率：芝・ダートのゴール前と4コーナー</li>
+<li>前日との比較、芝丈、使用コース（A／B／C）</li>
+<li>測定時刻と出どころ（JRA発表）</li>
+</ul>
+<p class="note">例の画面になく案にあるもの：芝の傷み具合、開催の何週目か、散水・凍結防止剤、騎手の馬場の感想、当日のレース結果から読む傾向。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="flat">
+<div class="in">
+<h2>ベタ買いでプラスになる条件は、見つけたら知らせる</h2>
+<div class="two">
+<div>
+<ul>
+<li>数字に加えて「なぜプラスか」「なぜ世間が織り込まないか」の仮説を添える</li>
+<li><b>世間にバレていないものを優先</b>。予想メディアで紹介されているか、最近の年ほど回収率が下がっていないかで、どれくらい知られていそうかを見る（案）</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">たまたまを避ける確かめ方（案）</h3>
+<ul>
+<li>別の期間（直近1〜2年など）でもプラスか</li>
+<li>件数は十分か。1頭の大穴で跳ねていないか（単勝・複勝の両方）</li>
+<li>条件を細かく絞りすぎていないか</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="todo">
+<div class="in">
+<h2>まだ決めていないこと</h2>
+<ul class="todo">
+<li>判断の列が空のファクターが27項目（一覧で「未決」を押すと絞り込めます）</li>
+<li>能力を何で測るか（1 のグループ）</li>
+<li>3-7 の根拠と決め方（いまは案）</li>
+<li>風をファクターに入れるか</li>
+<li>馬カードにない項目（着差・状態・人など）を画面に入れるか</li>
+<li>「強い競馬」の見方、記事の信頼できるソースの範囲</li>
+</ul>
+</div>
+</section>
+
+<footer class="band"><div class="in">もとのファイル：C:\keiba-ai\ファクター整理.md（2026-12-14 時点の内容）</div></footer>
+
+<script>
+{
+const S={on:['入れる','var(--on)'],key:['入れる（重視）','var(--key)'],hold:['保留','var(--hold)'],low:['重視しない','#7d8f86'],off:['入れない','#56645d'],open:['未決','transparent']};
+const G=[
+['1. 馬の能力・実績','いちばん重視するグループ',[
+['1-1','前走の着順','○','着順だけ見て、不利や展開の影響を見ずに評価しがち','open'],
+['1-2','前走の着差（勝ち馬からの差）','○','着順より着差の方が実力を表すことがある','open'],
+['1-3','走破タイム・タイム指数','△','馬場差の補正が必要。指数を自分で作る手間あり','open'],
+['1-4','上がり3Fの速さ（順位）','○','負けても上がり最速だった馬は過小評価されやすい','open'],
+['1-5','クラス（格）の上げ下げ','○','昇級初戦は嫌われやすい／降級は過大評価されやすい','open'],
+['1-6','近走の安定度（崩れの少なさ）','○','','open'],
+['1-7','近走のメンバーレベル','○','同じクラスの同じ着順でも、相手の強さで価値が違う','on','測り方：①1着馬がのちにG1や重賞を勝ったか ②2〜4着馬がのちに勝ち上がったか ③上位馬が次走以降に負け続けていれば低レベル＝勝っても評価を下げる']]],
+['2. 条件の得意・不得意（適性）','',[
+['2-1','同じ競馬場での成績','○','','open'],
+['2-2','距離の延長・短縮','○','距離変更で一変する馬を前走着順で判断しがち','open','騎手の「マイルは長い」などの距離コメントが材料になる'],
+['2-3','芝・ダートの替わり','○','初ダートは血統で狙える場合がある','open'],
+['2-4','馬場状態（良・稍重・重・不良）','○','道悪の巧拙は当日の馬場発表後に織り込みきれない','on'],
+['2-4b','天気（晴・曇・雨など）','○','雨で変わっていく途中は、発表より実際の馬場が先に進んでいることがある','on'],
+['2-5','右回り・左回り','○','','open'],
+['2-6','季節（夏・冬）','○','','open'],
+['2-7','持続力型か、瞬発力型か','△','瞬発力戦で負けた持続力型は、次の持続力戦で巻き返しても前走着順で嫌われやすい','on','3-7 で想定した質に合うかを当てはめる。過去のレースを質で分けて着順・着差・上がり順位を比べる案。走った数が少なければ「分からない」'],
+['2-8','能力を発揮できる条件・できない条件','△','弱点の条件で負けた馬は人気を落とすが、条件が替われば巻き返す','on','例：内枠で馬群にもまれると力を出せない馬／逆に外枠からスムーズなら走る馬。測り方の案：枠・通過順と着順の関係、陣営の「もまれて嫌気」などのコメント']]],
+['3. レースの展開','',[
+['3-1','脚質（逃げ・先行・差し・追込）','○','通過順から作れる','open'],
+['3-2','逃げ・先行馬の数（ペースの予想）','○','隊列の予想は世間の評価に入りにくい','low','展開予想は基本当たらないため'],
+['3-3','枠順（内・外）','○','コースごとに有利不利の差が大きい','open'],
+['3-4','コースごとの脚質の有利不利','○','','open'],
+['3-5','トラックバイアス','△','当日の傾向は、前日までの成績を元にしたオッズに入りきらない','key','当日の前のレース結果から読む。見たいのは「内伸び／外伸び／フラット」。JRAの馬場情報・騎手の感想も材料'],
+['3-6','馬場の時計の速さ','○','高速馬場か時計のかかる馬場かで、合う馬が変わる','on','当日・前日のタイムを同じ条件の平均と比べる案。見たいのは「走破時計が速いか」「上がり3Fがかかるか」'],
+['3-7','レースの質の想定（持続力戦か瞬発力戦か）','△','世間は「上がり最速」だけで比べがちで、質の変化を織り込みにくい','on','いくつかの根拠を重ねて想定する（下の節）']]],
+['4. 人（騎手・調教師）','',[
+['4-1','騎手の成績','○','人気騎手は過大評価されやすい','open'],
+['4-2','騎手の乗り替わり','○','「乗り替わり＝勝負」と読まれすぎることも','open'],
+['4-3','調教師の成績','○','','open'],
+['4-4','騎手と調教師の組み合わせ','○','','open'],
+['4-5','減量騎手（見習い）','○','','open']]],
+['5. 馬の状態','',[
+['5-1','休み明け（前走からの間隔）','○','','open'],
+['5-2','叩き2戦目・3戦目','○','','open'],
+['5-3','馬体重とその増減','○','大幅増減は一律に嫌われがち','open'],
+['5-4','年齢・性別','○','','open'],
+['5-5','斤量（負担重量）とその増減','○','','open'],
+['5-6','調教（坂路・ウッドのタイム）','△','本人の見方：調教の情報はオッズに織り込まれている','hold','あくまで参考程度で、印の主な根拠にしない。重賞では note「優太の追い切り考察会場」の全頭調教評価を毎回見る（無料）。コース・単走／併せ・強め／馬なり・自己ベストは事実に近い材料、A〜Fの評価は「この人の見立て」と明記。出すときは短く、一覧の後ろに'],
+['5-7','ブリンカーなど馬具','△','初ブリンカーは一変することがある','open'],
+['5-8','参考外にしてよいレース','×','大敗の着順だけが残り、理由の事実は忘れられて人気を落とす','on','調べ方は「記事からの情報集め」の節。事実と、度外視するかの判断（推測）は分けて書く']]],
+['6. 血統','血統は完全に無視（本人の決定）',[
+['6-1','父の産駒の条件別成績','○','経験の少ない条件では血統が手がかりになる','off'],
+['6-2','母の父','○','','off'],
+['6-3','兄弟の成績','△','','off']]],
+['7. 市場（オッズ）','',[
+['7-1','単勝オッズ・人気','○','予想には入れず、「世間の評価」として比べる用に使う考え方もある','open'],
+['7-2','オッズの動き（直前の売れ方）','△','過去分の時系列オッズは手元にない可能性','open']]]
+];
+const all=G.flatMap(g=>g[2]);
+const cnt=k=>all.filter(f=>f[4]===k).length;
+const order=['key','on','hold','low','off','open'];
+document.getElementById('bar').innerHTML=order.map(k=>{const n=cnt(k);return n?`<span style="width:${n/all.length*100}%;background:${k==='open'?'rgba(255,255,255,.18)':S[k][1]}" title="${S[k][0]} ${n}">${n}</span>`:''}).join('');
+document.getElementById('legend').innerHTML=order.map(k=>`<span><i style="background:${k==='open'?'rgba(255,255,255,.35)':S[k][1]}"></i>${S[k][0]} ${cnt(k)}</span>`).join('');
+const F=[['all','すべて '+all.length],['decided','決めたもの '+(all.length-cnt('open'))],...order.map(k=>[k,S[k][0]+' '+cnt(k)])];
+const fb=document.getElementById('filters');
+fb.innerHTML=F.map((f,i)=>`<button type="button" id="f-${f[0]}" data-k="${f[0]}" aria-pressed="${i===0}">${f[1]}</button>`).join('');
+const card=f=>`<div class="c ${f[4]}" data-k="${f[4]}"><div class="top"><span class="id">${f[0]}</span><span class="tag">${S[f[4]][0]}</span></div><div class="nm">${f[1]}</div>${f[3]?`<div class="hy">見落とし：${f[3]}</div>`:''}<div class="dt">データ ${f[2]}</div>${f[5]?`<details><summary>メモ</summary><p>${f[5]}</p></details>`:''}</div>`;
+const gEl=document.getElementById('groups');
+const draw=k=>{gEl.innerHTML=G.map(g=>{const fs=g[2].filter(f=>k==='all'||(k==='decided'?f[4]!=='open':f[4]===k));return fs.length?`<div class="group"><div class="gh"><h3>${g[0]}</h3><small>${g[1]}</small></div><div class="cards">${fs.map(card).join('')}</div></div>`:''}).join('')};
+let cur='all';try{cur=localStorage.getItem('fb-filter')||'all'}catch(e){}
+if(!F.some(f=>f[0]===cur))cur='all';
+const set=k=>{cur=k;for(const b of fb.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k===k);draw(k);try{localStorage.setItem('fb-filter',k)}catch(e){}};
+fb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.k)});
+set(cur);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# TARGET から書き出したデータや、集めた生データは GitHub に上げない
+data/
+raw/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.txt
+*.db
+*.sqlite
+*.zip
+
+# 秘密の情報
+.env
+*.key
+
+# 作業用・自動で作られるもの
+__pycache__/
+*.pyc
+.venv/
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
