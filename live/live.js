@@ -5,7 +5,9 @@ const $=i=>document.getElementById(i);let key=null,D=null,fail=0;
 const css=document.createElement('style');
 css.textContent=`#live{border-bottom:1px solid var(--line)}#live .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 #live .b{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5;color:var(--mute)}#live .b b{display:block;font-size:20px;line-height:1.35;color:var(--ink)}
-#live .bad{color:var(--red);font-weight:700}#live .s{grid-column:1/-1;font-size:13px;color:var(--mute)}`;
+#live .bad{color:var(--red);font-weight:700}#live .s{grid-column:1/-1;font-size:13px;color:var(--mute)}
+#live .in{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}#live .co svg{display:block;width:100%;max-width:480px;margin:8px auto 4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+#live .co text{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle}#live .co .m{fill:var(--mute);font-weight:500}#live .co .k{fill:none;stroke:var(--ink);stroke-width:2.5}#live .co .w{stroke:light-dark(#a87400,#f0b840);fill:light-dark(#a87400,#f0b840);stroke-width:4}`;
 document.head.append(css);
 const box=document.createElement('section');box.id='live';box.className='band';box.style.paddingBlock='14px';box.innerHTML='<div class="in" aria-live="off"></div>';
 document.querySelector('#sheet>header').after(box);
@@ -19,9 +21,19 @@ const card=(h,b,t)=>`<div class="b">${h}<b>${b}</b>${t}</div>`;
 const rel=w=>{if(w.speed==null)return'';if(w.speed<.3||w.deg==null)return'ほぼ無風';
 const c=Math.cos((w.deg-w.run)*Math.PI/180),a=Math.abs(c);
 return a<.38?'直線はほぼ横風':`直線は${a<.92?'斜めの':''}${c>0?'向かい風':'追い風'}`};
-const draw=()=>{if(!key||!D)return;const R=D.races[key],v=R.venue,B=D.baba[v],W=D.wind[v],F=D.forecast[v],day=R.start.slice(0,10),h=[];
-if(B||!window.liveSource)h.push(B?card(`${v}の天候（JRA）`,esc(B.sky)||'―',`芝 ${esc(B.turf)}・ダート ${esc(B.dirt)}<br>${jd(B.at)}${old(B.checked,3)}`):card(`${v}の天候（JRA）`,'取得できていません',''));
-h.push(W?card(`今の風（${W.point}、競馬場から約${Math.round(W.km)}km）`,W.speed==null?'観測なし':`${W.dir??''}の風 ${W.speed.toFixed(1)}m/s`,`${rel(W)}<br>気温 ${W.temp??'―'}℃・雨 10分 ${W.rain10??'―'}mm／1時間 ${W.rain1h??'―'}mm<br>${md(W.observed)} ${hm(W.observed)}の観測${old(W.observed,35)}`):card('今の風','取得できていません',''));
+// 芝・Aコースの数字。出どころはJRAのコース紹介
+const CO={'中山外':['右・外回り','310m','1839.7m'],'中山内':['右・内回り','310m','1667.1m'],'阪神外':['右・外回り','473.6m','2089m'],'阪神内':['右・内回り','356.5m','1689m']};
+// 図はゴール前の直線を下に置き、右回りなので左へ走る。方角（北が0度）を図の上の角度に直す
+const ang=(d,run)=>(((d-run+270)%360)+360)%360;
+const course=(v,io,B,W)=>{const c=CO[v+io],wn=W&&W.speed!=null?`${W.speed.toFixed(1)}m/s`:'観測なし',ok=W&&W.speed>=.3&&W.deg!=null;
+return `<div class="b co"><b>${v}</b>${B?`芝 ${esc(B.turf)} ／ ダート ${esc(B.dirt)} ／ 天候 ${esc(B.sky)||'―'}<br>${jd(B.at)}（JRA）${old(B.checked,3)}`:window.liveSource?'':'馬場と天候は取得できていません'}
+<svg viewBox="0 0 460 215" role="img" aria-label="${v}のコース図。${ok?`${W.dir}の風 ${wn}、${rel(W)}`:`風 ${wn}`}"><rect class="k" x="103" y="45" width="254" height="136" rx="68"/><rect x="114" y="56" width="232" height="114" rx="57" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.5"/><rect x="108.5" y="50.5" width="243" height="125" rx="62.5" fill="none" stroke="var(--mute)" stroke-dasharray="5 5"/>
+<path class="k" d="M280 44l9 6.5-9 6.5M292 169l-9 6.5 9 6.5M102 119l6.5-9 6.5 9"/><path d="M172 169v13" stroke="var(--ink)" stroke-width="5"/><text class="m" x="230" y="35">向正面</text><text x="172" y="202">ゴール</text>
+${ok?`<g class="w" transform="translate(230 101) rotate(${ang(W.deg+180,W.run)})"><path d="M0 28V-12"/><path d="M0-28l10 17h-20z"/></g>`:''}<text x="230" y="157">${W&&W.speed!=null&&W.speed<.3?'ほぼ無風':'風 '+wn}</text>
+${W?`<circle class="k" cx="412" cy="42" r="23"/><g transform="translate(412 42) rotate(${ang(0,W.run)})"><path d="M0 13V-8" stroke="var(--ink)" stroke-width="2.5"/><path d="M0-15l6 10h-12z" fill="var(--ink)"/></g><text x="${412+33*Math.sin(ang(0,W.run)*Math.PI/180)}" y="${47-33*Math.cos(ang(0,W.run)*Math.PI/180)}" style="font-size:12px">N</text>`:''}</svg>
+${c?`${c[0]}・直線 ${c[1]}・1周 ${c[2]}（Aコース）`:''}${W?`<br><strong>${W.speed==null?'風の観測なし':(ok?W.dir+'の風、':'')+rel(W)}</strong><br>気温 ${W.temp??'―'}℃・雨 10分 ${W.rain10??'―'}mm／1時間 ${W.rain1h??'―'}mm<br>${md(W.observed)} ${hm(W.observed)}の観測（${W.point}、競馬場から約${Math.round(W.km)}km）${old(W.observed,35)}`:'<br>今の風は取得できていません'}</div>`};
+const draw=()=>{if(!key||!D)return;const R=window.SHEET_RACES?.[key]||D.races[key],v=R.venue,B=D.baba[v],W=D.wind[v],F=D.forecast[v],day=R.start.slice(0,10),h=[];
+h.push(course(v,R.io??'外',B,W));
 const f=F?.days[day],pp=(f?.pops||[]).filter(p=>p[0]>=6&&p[0]<18).map(p=>`${p[0]}〜${p[0]+6}時 ${p[1]}%`).join('・');
 h.push(f?card(`${md(day)}の予報（${F.area}）`,esc(f.sky),`${esc(f.wind)}${pp?'<br>雨の確率 '+pp:''}<br>${md(F.reported)} ${hm(F.reported)} 気象庁発表`):card('レース日の予報','―','予報の範囲の外です'));
 const NM={baba:'天候',wind:'風',forecast:'予報'},er=Object.keys(D.errors);
@@ -39,7 +51,8 @@ const full=m=>{const w=WORD.find(x=>m.startsWith(x[0]));return w?w[1]+m.slice(w[
 const bad=m=>/不利|接触/.test(m);
 // かっこの中は横に並んだ馬を内から順に書いたもの。3頭以上のいちばん外だけを「外」と数える
 const wide=e=>['3コーナー','4コーナー'].filter(k=>e.corner?.[k]&&e.corner[k][1]>=3&&e.corner[k][0]===e.corner[k][1]);
-const extra=async()=>{const k=key;let X;try{X=(await(await fetch('/extra.json',{cache:'no-store'})).json())[k]}catch{}if(!X||k!==key)return;
+let turn=0;
+const extra=async()=>{const k=key,me=++turn;let X;try{X=(await(await fetch('/extra.json',{cache:'no-store'})).json())[k]}catch{}if(!X||me!==turn)return;
 document.querySelectorAll('#list details.h').forEach(h=>{const no=h.id.slice(1),R=X.runs[no]||{},rows=[...h.querySelectorAll('.rw')];
 rows.forEach(w=>{const e=R[w.querySelector('.c-d').textContent];if(!e)return;
 if(e.memo)w.querySelector('.rn').insertAdjacentHTML('afterbegin',`<span class="mm${bad(e.memo)?' r':''}">${esc(e.memo)}</span> `);
