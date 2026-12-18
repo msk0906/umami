@@ -16,6 +16,7 @@ raw/
 
 # 作業用・自動で作られるもの
 __pycache__/
+_site/
 *.pyc
 .venv/
 .claude/settings.local.json

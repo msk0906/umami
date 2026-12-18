@@ -1,0 +1,27 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "live-sheet",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "live/server.py"
+      ],
+      "port": 8750
+    },
+    {
+      "name": "public-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8752",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "_site"
+      ],
+      "port": 8752
+    }
+  ]
+}
