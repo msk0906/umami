@@ -3,20 +3,21 @@
 {
 const $=i=>document.getElementById(i);let key=null,D=null,fail=0;
 const css=document.createElement('style');
-css.textContent=`#live{border-bottom:1px solid var(--line)}#live .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+css.textContent=`#live{margin-bottom:28px}#live .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 #live .b{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5;color:var(--mute)}#live .b b{display:block;font-size:20px;line-height:1.35;color:var(--ink)}
 #live .bad{color:var(--red);font-weight:700}#live .s{grid-column:1/-1;font-size:13px;color:var(--mute)}
 #live .in{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}#live .co svg{display:block;width:100%;max-width:480px;margin:8px auto 4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 #live .co text{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle}#live .co .m{fill:var(--mute);font-weight:500}#live .co .k{fill:none;stroke:var(--ink);stroke-width:2.5}#live .co .w{stroke:light-dark(#a87400,#f0b840);fill:light-dark(#a87400,#f0b840);stroke-width:4}`;
+css.textContent+=`#live .hrs{display:flex;overflow-x:auto;margin:8px 0;padding-bottom:4px}#live .hrs>div{flex:1 0 50px;text-align:center;padding:5px 0;border-radius:8px;line-height:1.45;white-space:nowrap}#live .hrs .on{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#live .hrs i{display:block;font-style:normal;font-size:22px;line-height:1.3}#live .hrs strong{display:block;color:var(--ink);font-size:15px}#live .hrs .wet{color:light-dark(#1559b0,#8ab8ff);font-weight:700}`;
 document.head.append(css);
-const box=document.createElement('section');box.id='live';box.className='band';box.style.paddingBlock='14px';box.innerHTML='<div class="in" aria-live="off"></div>';
-document.querySelector('#sheet>header').after(box);
+const box=document.createElement('section');box.id='live';box.innerHTML='<div class="in" aria-live="off"></div>';
+$('babaBox').before(box);   // 「馬場」タブのいちばん上に置く
 const hm=s=>s?s.slice(11,16):'―',md=s=>s.slice(0,10).replaceAll('-','/'),
 jd=s=>esc(s).replace(/(\d+)月(\d+)日/,(x,m,d)=>[D.now.slice(0,4),m.padStart(2,'0'),d.padStart(2,'0')].join('/'));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const age=s=>s?(new Date(D.now)-new Date(s))/6e4:1e9;
 const old=(s,m)=>age(s)>m?` <span class="bad">${Math.round(age(s))}分前のまま</span>`:'';
-const card=(h,b,t)=>`<div class="b">${h}<b>${b}</b>${t}</div>`;
 // 風向は「吹いてくる方角」。走る向きと同じ方角から吹けば向かい風
 const rel=w=>{if(w.speed==null)return'';if(w.speed<.3||w.deg==null)return'ほぼ無風';
 const c=Math.cos((w.deg-w.run)*Math.PI/180),a=Math.abs(c);
@@ -50,16 +51,35 @@ ${C?`<svg viewBox="0 0 460 270" role="img" aria-label="${v}のコース図。${o
 ${ok?`<g class="w" transform="translate(${mx} ${my-10}) rotate(${ang(W.deg+180,W.run,C.left)}) scale(.85)"><path d="M0 24V-10"/><path d="M0-25l10 17h-20z"/></g>`:''}<text x="${mx}" y="${my+(ok?30:5)}">${W&&W.speed!=null&&W.speed<.3?'ほぼ無風':'風 '+wn}</text>
 ${W?`<circle class="k" cx="38" cy="46" r="21"/><g transform="translate(38 46) rotate(${ang(0,W.run,C.left)})"><path d="M0 13V-8" stroke="var(--ink)" stroke-width="2.5"/><path d="M0-15l6 10h-12z" fill="var(--ink)"/></g><text x="${38+31*Math.sin(ang(0,W.run,C.left)*Math.PI/180)}" y="${50-31*Math.cos(ang(0,W.run,C.left)*Math.PI/180)}" style="font-size:12px">N</text>`:''}</svg>
 ${io==='直'?'直線コース・1000m':`${C.left?'左':'右'}${!dirt&&io?`・${io}回り`:'回り'}${A?`・直線 ${n[0]}m・1周 ${n[1]}m（${dirt?'ダート':'芝Aコース'}）`:`（芝${esc(R.abc)}コース）`}`}`:''}${W?`<br><strong>${W.speed==null?'風の観測なし':(ok?W.dir+'の風、':'')+rel(W)}</strong><br>気温 ${W.temp??'―'}℃・雨 10分 ${W.rain10??'―'}mm／1時間 ${W.rain1h??'―'}mm<br>${md(W.observed)} ${hm(W.observed)}の観測（${W.point}、競馬場から約${Math.round(W.km)}km）${old(W.observed,35)}`:'<br>今の風は取得できていません'}</div>`};
+// 1時間ごとの予報。Open-Meteo から、この画面が直接読む（PC用も公開用も同じ）。読み直しは10分ごと
+const AT={'札幌':[43.077,141.325],'函館':[41.782,140.776],'福島':[37.765,140.481],'新潟':[37.948,139.187],'東京':[35.662,139.485],'中山':[35.726,139.961],'中京':[35.066,136.989],'京都':[34.906,135.725],'阪神':[34.78,135.363],'小倉':[33.843,130.873]};
+const HR={};
+const hourly=async v=>{const c=HR[v]??={t:0};if(!AT[v]||Date.now()-c.t<6e5)return;c.t=Date.now();
+try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${AT[v][0]}&longitude=${AT[v][1]}&hourly=weather_code,temperature_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=14`);if(!r.ok)throw Error(r.status);
+c.h=(await r.json()).hourly;c.at=new Date(Date.now()+9*36e5).toISOString();c.bad=0}catch{c.bad=1;c.t=Date.now()-54e4}draw()};
+const SKY=c=>c==null?['','―']:c<2?['☀️','晴れ']:c===2?['🌤️','晴れ間']:c===3?['☁️','くもり']:c<50?['🌫️','霧']:c<58?['🌦️','小雨']:c<66?['🌧️','雨']:c<68?['🌨️','みぞれ']:c<78?['❄️','雪']:c<83?['🌧️','にわか雨']:c<87?['❄️','にわか雪']:['⛈️','雷雨'];
+const D8=['北','北東','東','南東','南','南西','西','北西'];
+const strip=(v,R,day)=>{const c=HR[v]||{},h=c.h,go=Math.round(+R.start.slice(11,13)+R.start.slice(14,16)/60),x=h?h.time.map((t,i)=>[t,i]).filter(([t,i])=>t.slice(0,10)===day&&+t.slice(11,13)>=8&&+t.slice(11,13)<=17&&h.temperature_2m[i]!=null):[];
+const bad=c.bad?' <span class="bad">1時間ごとの予報の取得に失敗（1分後にやり直します）</span>':'';
+if(!x.length)return (h?'1時間ごとの予報は、範囲の外です':c.bad?'':'1時間ごとの予報を読み込んでいます')+bad;
+return `<div class="hrs">${x.map(([t,i])=>{const n=+t.slice(11,13),[ic,w]=SKY(h.weather_code[i]),mm=h.precipitation[i],pr=h.precipitation_probability[i],ws=h.wind_speed_10m[i],wd=h.wind_direction_10m[i];
+return `<div${n===go?' class="on"':''}>${n}時<i aria-hidden="true">${ic}</i>${w}<strong>${Math.round(h.temperature_2m[i])}℃</strong><span${mm>0?' class="wet"':''}>${mm==null?'―':mm.toFixed(1)+'mm'}</span><br>${pr==null?'―':pr+'%'}<br>${wd==null?'―':D8[Math.round(wd/45)%8]}<br>${ws==null?'―':ws.toFixed(1)+'m'}</div>`}).join('')}</div>上から天気・気温・雨量（その時刻までの1時間）・雨の確率・風向・風速（毎秒）。枠は発走に近い時刻<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>の予報（${md(c.at)} ${hm(c.at)}に取得）${bad}`};
+// タブが隠れている間は幅がないので、位置は覚えておき、「馬場」を開いたときに合わせる
+let left=null;
+box.addEventListener('scroll',e=>{if(e.target.clientWidth)left=e.target.scrollLeft},true);
+const place=()=>{const s=box.querySelector('.hrs'),on=s?.querySelector('.on');if(s?.clientWidth)s.scrollLeft=left??(on?on.offsetLeft-s.offsetLeft-s.clientWidth/2:0)};
+$('tab-baba').addEventListener('click',place);
 const draw=()=>{if(!key||!D)return;const R=window.SHEET_RACES?.[key]||D.races[key],v=R.venue,B=D.baba[v],W=D.wind[v],F=D.forecast[v],day=R.start.slice(0,10),h=[];
 h.push(course(v,{...R,io:R.io??'外'},B,W));
 const f=F?.days[day],pp=(f?.pops||[]).filter(p=>p[0]>=6&&p[0]<18).map(p=>`${p[0]}〜${p[0]+6}時 ${p[1]}%`).join('・');
-h.push(f?card(`${md(day)}の予報（${F.area}）`,esc(f.sky),`${esc(f.wind)}${pp?'<br>雨の確率 '+pp:''}<br>${md(F.reported)} ${hm(F.reported)} 気象庁発表`):card('レース日の予報','―','予報の範囲の外です'));
+h.push(`<div class="b"><b>${md(day)}の1時間ごとの予報</b>${strip(v,R,day)}${f?`<br>気象庁の発表（${F.area}）：${esc(f.sky)}、${esc(f.wind)}${pp?'。雨の確率 '+pp:''}（${md(F.reported)} ${hm(F.reported)}）`:''}</div>`);
 const NM={baba:'天候',wind:'風',forecast:'予報'},er=Object.keys(D.errors);
 h.push(`<div class="s">${fail?`<span class="bad">取得プログラムにつながりません。「ライブ開始」の黒い画面が開いているか見てください。下の数字は${hm(D.now)}のものです。</span>`:`毎分取得中・最後の取得 ${hm(D.checked)}`}${er.length?` <span class="bad">取得に失敗：${er.map(e=>NM[e]).join('・')}（前回の値を表示）</span>`:''}</div>`);
-box.firstChild.innerHTML=h.join('');
+// 描き直しても、横に動かした位置を保つ。初めて出すときは発走の時刻が見える所に合わせる
+box.firstChild.innerHTML=h.join('');place();hourly(v);
 document.querySelectorAll('#missUl li').forEach(l=>{if(l.textContent==='当日の天気・風・オッズは入れていません')l.textContent='オッズは、先入観を避けるために入れていません。風は競馬場そのものではなく、近くの気象庁の観測所の値です。直線の向きは航空写真から読み取った目安です'})};
 const load=async()=>{try{if(window.liveSource){D=await window.liveSource();draw();return}const r=await fetch('/live.json',{cache:'no-store'});if(!r.ok)throw 0;D=await r.json();fail=0}catch{fail=1}draw()};
-$('races').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){key=b.dataset.s;$('hn').parentElement.querySelectorAll('#hn+.note.x').forEach(x=>x.remove());draw();if(!window.liveSource)extra()}});
+$('races').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){key=b.dataset.s;left=null;$('hn').parentElement.querySelectorAll('#hn+.note.x').forEach(x=>x.remove());draw();if(!window.liveSource)extra()}});
 // netkeiba（有料）の要約を重ねる。このPCの画面だけに出す
 const c2=document.createElement('style');
 c2.textContent=`.mm{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;border:1px solid var(--line);color:var(--mute)}.rw .rn:has(.mm){white-space:normal}.mm.r{color:var(--red);border-color:currentColor}.nk{border-left:3px solid var(--g);padding:2px 0 2px 12px;margin:10px 0}.nk p{margin:0}`;
