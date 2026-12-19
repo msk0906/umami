@@ -89,7 +89,7 @@ summary::-webkit-details-marker{display:none}
 <div id="top">
 <div class="lh"><h1>今週の重賞</h1></div>
 <div id="races"></div>
-<p class="note kn">重賞だけを載せています。発走時刻・頭数は2026/12/18に見たもので、今週分はJRA、来週分はnetkeibaの発表です。来週分は登録の段階で、枠順はまだ決まっていません。</p>
+<p class="note kn">重賞だけを載せています。発走時刻・頭数は12/18に見たもので、今週分はJRA、来週分はnetkeibaの発表です。来週分は登録の段階で、枠順はまだ決まっていません。</p>
 </div>
 <div id="sheet" hidden>
 <header class="band"><div class="in"><button type="button" id="back">← レース一覧</button>
@@ -306,14 +306,14 @@ RUN:Object.fromEntries(r.H.map((h,i)=>[no(h,i),h[7]])),REC:[],
 H:r.H.map((h,i)=>[no(h,i),h[1],h[2],h[5],h[7][0]?.[10]||'',h[6],h[7][0]?.[13]||'―',null,'',[],[],0,[],[],'',''])};
 r.H.forEach((h,i)=>RACE[k].REC[no(h,i)-1]='直近'+h[7].length+'走');
 RACE[k].miss=['近走は直近5走までです','不利・陣営コメント・馬場・例年の流れは、まだ調べていません'];RACE[k].src=`出馬表・近走・ラップ：<a href="https://race.netkeiba.com/race/shutuba.html?race_id=${k.slice(2)}" target="_blank" rel="noopener">netkeiba</a>（${NK.at}に取得）`}
-window.SHEET_RACES=Object.fromEntries(Object.entries(NK.races).map(([k,r])=>[k,{start:r.date+'T'+r.time,venue:VN[r.v],io:r.sf==='芝'&&r.abc==='A'?r.io:''}]));
+window.SHEET_RACES=Object.fromEntries(Object.entries(NK.races).map(([k,r])=>[k,{start:r.date+'T'+r.time,venue:VN[r.v],io:r.io,sf:r.sf,m:r.m,abc:r.abc}]));
 const DAY=Object.keys(WD).filter(d=>Object.keys(LIST).some(k=>k.startsWith(d+'-')&&LIST[k].length)),vOf=d=>Object.keys(VN).filter(v=>(LIST[d+'-'+v]||[]).length);
 const at=(d,t)=>new Date(`2026-${d.slice(0,2)}-${d.slice(2)}T${t.padStart(5,'0')}:00+09:00`);
 let dy=DAY.find(d=>at(d,'23:59')>Date.now())||DAY.at(-1),vn=vOf(dy)[0];
-const menu=()=>{E('races').innerHTML=`<div class="dts" role="group" aria-label="開催日">${DAY.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===dy}">2026/${WD[d][0]}<span class="${WD[d][2]}">(${WD[d][1]})</span></button>`).join('')}</div>
+const menu=()=>{E('races').innerHTML=`<div class="dts" role="group" aria-label="開催日">${DAY.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===dy}">${WD[d][0]}<span class="${WD[d][2]}">(${WD[d][1]})</span></button>`).join('')}</div>
 <div class="vns" role="group" aria-label="競馬場">${vOf(dy).map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===vn}">${VN[v]}</button>`).join('')}</div>`
 +LIST[dy+'-'+vn].map(([n,t,nm,g,sf,ds,hd])=>{const k=HAS[dy+'-'+vn+'-'+(n-1)],c=RACE[k].head.match(/（([^）]*回り)）/);return `<button type="button" class="rcard" data-s="${k}"><span class="rn">${nm} <span class="gr ${g}">${'G'+'ⅠⅡⅢ'[g[1]-1]}</span></span>
-<span class="ri">2026/${WD[dy][0]}(${WD[dy][1]}) ${VN[vn]}${n}R ・ 発走 ${t} ・ ${hd} ・ <span class="${sf==='ダ'?'da':'sh'}">${sf}${ds}</span>${c?`（${c[1]}）`:''}</span></button>`}).join('')};
+<span class="ri">${WD[dy][0]}(${WD[dy][1]}) ${VN[vn]}${n}R ・ 発走 ${t} ・ ${hd} ・ <span class="${sf==='ダ'?'da':'sh'}">${sf}${ds}</span>${c?`（${c[1]}）`:''}</span></button>`}).join('')};
 menu();
 E('races').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return open(b.dataset.s);const q=b.dataset.d?'d':'v',x=b.dataset[q];if(q==='d'){dy=x;vn=vOf(x)[0]}else vn=x;menu();E('races').querySelector(`[data-${q}="${x}"]`).focus()};
 E('back').onclick=()=>{E('sheet').hidden=true;E('top').hidden=false;scrollTo(0,0)};
